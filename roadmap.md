@@ -1,4 +1,5 @@
 - [x] Fix only the six selected security findings and update their statuses.
+- [ ] Resolve the two remaining selected call-signaling findings after choosing whether to disable calls or add recipient permissions; redirect safety and avatar cleanup are fixed and tested.
 - [ ] Update MalinGu root dependencies and lockfiles; verify advisories, tests, type check, and production build.
 - [ ] Review current security, database, build, and runtime findings; fix confirmed issues.
 - [ ] Enable guarded offline app-shell access and automatic sync on reconnection without changing settled records.

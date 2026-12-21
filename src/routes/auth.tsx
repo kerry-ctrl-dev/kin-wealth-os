@@ -17,6 +17,9 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { lovable } from "@/integrations/lovable";
+import { safeAuthReturnPath } from "@/lib/auth-redirect";
+
+const AUTH_RETURN_PATH_KEY = "malingu:auth-return-path";
 
 // Validation rules
 const PASSWORD_MIN_LENGTH = 12;
@@ -57,22 +60,18 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
-// Only allow same-origin relative paths as a post-login destination.
-function safeNext(next?: string) {
-  if (!next || !next.startsWith("/") || next.startsWith("//")) return undefined;
-  return next;
-}
-
 function AuthPage() {
   const navigate = useNavigate();
   const { next } = Route.useSearch();
-  const dest = safeNext(next);
+  const dest = safeAuthReturnPath(next);
   const [loading, setLoading] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
 
   function goAfterAuth() {
-    if (dest) {
-      window.location.href = dest;
+    const returnPath = dest ?? safeAuthReturnPath(sessionStorage.getItem(AUTH_RETURN_PATH_KEY));
+    if (returnPath) {
+      sessionStorage.removeItem(AUTH_RETURN_PATH_KEY);
+      window.location.href = returnPath;
       return;
     }
     navigate({ to: "/dashboard", replace: true });
@@ -86,7 +85,11 @@ function AuthPage() {
       .then(({ data }) => {
         if (!active) return;
         if (data.user) {
-          if (dest) window.location.href = dest;
+          const returnPath = dest ?? safeAuthReturnPath(sessionStorage.getItem(AUTH_RETURN_PATH_KEY));
+          if (returnPath) {
+            sessionStorage.removeItem(AUTH_RETURN_PATH_KEY);
+            window.location.href = returnPath;
+          }
           else navigate({ to: "/dashboard", replace: true });
         }
       })
@@ -175,13 +178,14 @@ function AuthPage() {
   }
 
   async function signInWithGoogle() {
-    // Use HTTPS-only redirect URI
-    const redirectUri = `${window.location.origin}${dest ?? ""}`;
+    // Return to the public auth page; the intended path stays in same-origin storage.
+    const redirectUri = `${window.location.origin}/auth`;
     if (!redirectUri.startsWith("https://") && !redirectUri.startsWith("http://localhost")) {
       toast.error("Insecure connection detected. Please use HTTPS.");
       return;
     }
 
+    if (dest) sessionStorage.setItem(AUTH_RETURN_PATH_KEY, dest);
     setLoading(true);
     const result = await lovable.auth.signInWithOAuth("google", {
       redirect_uri: redirectUri,
@@ -199,12 +203,13 @@ function AuthPage() {
   }
 
   async function signInWithLovable() {
-    const redirectUri = `${window.location.origin}${dest ?? ""}`;
+    const redirectUri = `${window.location.origin}/auth`;
     if (!redirectUri.startsWith("https://") && !redirectUri.startsWith("http://localhost")) {
       toast.error("Insecure connection detected. Please use HTTPS.");
       return;
     }
 
+    if (dest) sessionStorage.setItem(AUTH_RETURN_PATH_KEY, dest);
     setLoading(true);
     const result = await lovable.auth.signInWithOAuth("lovable", {
       redirect_uri: redirectUri,

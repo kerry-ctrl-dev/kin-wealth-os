@@ -15,10 +15,7 @@ export function isBlockedServiceWorkerHost(
   if (delegatedPreviewHostname && host === delegatedPreviewHostname.toLowerCase()) return true;
 
   const firstLabel = host.split(".")[0] ?? "";
-  if (
-    PREVIEW_LABEL.test(firstLabel) &&
-    PREVIEW_DOMAINS.some((domain) => host.endsWith(domain))
-  ) {
+  if (PREVIEW_LABEL.test(firstLabel) && PREVIEW_DOMAINS.some((domain) => host.endsWith(domain))) {
     return true;
   }
   if (PLATFORM_DEV_HOST.test(host)) return true;
@@ -46,11 +43,9 @@ async function unregisterExisting() {
   await Promise.allSettled(
     registrations
       .filter((registration) => {
-        const workers = [
-          registration.active,
-          registration.waiting,
-          registration.installing,
-        ].filter((worker): worker is ServiceWorker => worker !== null);
+        const workers = [registration.active, registration.waiting, registration.installing].filter(
+          (worker): worker is ServiceWorker => worker !== null,
+        );
         return workers.some((worker) => {
           try {
             const scriptUrl = new URL(worker.scriptURL);

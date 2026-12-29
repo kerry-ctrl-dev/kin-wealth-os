@@ -4,7 +4,7 @@ const http = require('http');
 const socketIO = require('socket.io');
 const crypto = require('crypto');
 require('dotenv').config();
-const { isAllowedOrigin, isSafeSignal, verifyFirebaseIdToken } = require('./security');
+const { isAllowedOrigin, verifyFirebaseIdToken } = require('./security');
 
 const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:3000')
   .split(',')
@@ -27,7 +27,6 @@ const PORT = process.env.PORT || 5000;
 
 // Store active users
 const activeUsers = new Map();
-const activeCalls = new Map();
 
 io.use(async (socket, next) => {
   try {
@@ -88,28 +87,9 @@ io.on('connection', (socket) => {
     });
   });
 
-  // Handle call answer
-  socket.on('answer_call', (data) => {
-    if (!isRecord(data) || typeof data.callId !== 'string' || !isSafeSignal(data.signal)) return;
-    const call = activeCalls.get(data.callId);
-    if (!call || call.recipientSocketId !== socket.id || !activeUsers.has(call.callerSocketId)) return;
-
-    activeCalls.delete(data.callId);
-    io.to(call.callerSocketId).emit('call_answered', {
-      callId: data.callId,
-      answeredBy: user.uid,
-      signal: data.signal,
-    });
-  });
-
   // Handle user disconnection
   socket.on('disconnect', () => {
     activeUsers.delete(socket.id);
-    for (const [callId, call] of activeCalls) {
-      if (call.callerSocketId === socket.id || call.recipientSocketId === socket.id) {
-        activeCalls.delete(callId);
-      }
-    }
     io.emit('user_offline', socket.id);
   });
 });

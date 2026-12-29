@@ -6,12 +6,13 @@ const path = require('node:path');
 const { test } = require('node:test');
 const { isAllowedOrigin, isSafeSignal, verifyFirebaseIdToken } = require('./security');
 
-test('does not register the call initiation event', () => {
+test('does not register call signaling actions', () => {
   const serverSource = fs.readFileSync(path.join(__dirname, 'index.js'), 'utf8');
   const chatWindowSource = fs.readFileSync(path.join(__dirname, '../src/components/ChatWindow.jsx'), 'utf8');
   const homeSource = fs.readFileSync(path.join(__dirname, '../src/pages/Home.jsx'), 'utf8');
 
   assert.doesNotMatch(serverSource, /socket\.on\(['"]call_user['"]/);
+  assert.doesNotMatch(serverSource, /socket\.on\(['"]answer_call['"]/);
   assert.match(chatWindowSource, /disabled\s+aria-label="Voice calls unavailable"/);
   assert.match(chatWindowSource, /disabled\s+aria-label="Video calls unavailable"/);
   assert.doesNotMatch(homeSource, /CallWindow|setShowCall/);

@@ -165,14 +165,12 @@ Socket connections require a valid Firebase ID token and an allowed browser orig
 ### Client → Server
 - `send_message`: Send a message
 - `typing`: User is typing
-- `answer_call`: Accept a call
 
 ### Server → Client
 - `user_online`: User comes online
 - `user_offline`: User goes offline
 - `receive_message`: Receive a message
 - `user_typing`: User is typing
-- `call_answered`: Call accepted
 
 ## Future Enhancements
 

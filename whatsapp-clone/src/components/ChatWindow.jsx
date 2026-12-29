@@ -4,7 +4,7 @@ import { useAuthStore } from '../store/authStore';
 import { FaPhone, FaVideo, FaSearch, FaEllipsisV, FaPaperclip, FaSmile, FaPaperPlane } from 'react-icons/fa';
 import toast from 'react-hot-toast';
 
-const ChatWindow = ({ chat, onCall }) => {
+const ChatWindow = ({ chat }) => {
   const [message, setMessage] = useState('');
   const messagesEndRef = useRef(null);
   const { user } = useAuthStore();
@@ -40,12 +40,21 @@ const ChatWindow = ({ chat, onCall }) => {
         </div>
         <div className="flex gap-4">
           <button
-            onClick={onCall}
-            className="hover:bg-whatsapp-primary p-2 rounded-full transition"
+            type="button"
+            disabled
+            aria-label="Voice calls unavailable"
+            title="Calls are unavailable"
+            className="p-2 rounded-full text-gray-400 opacity-50 cursor-not-allowed"
           >
             <FaPhone />
           </button>
-          <button className="hover:bg-whatsapp-primary p-2 rounded-full transition">
+          <button
+            type="button"
+            disabled
+            aria-label="Video calls unavailable"
+            title="Calls are unavailable"
+            className="p-2 rounded-full text-gray-400 opacity-50 cursor-not-allowed"
+          >
             <FaVideo />
           </button>
           <button className="hover:bg-whatsapp-primary p-2 rounded-full transition">

@@ -2,17 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
 import Sidebar from '../components/Sidebar';
 import ChatWindow from '../components/ChatWindow';
-import CallWindow from '../components/CallWindow';
 import { auth } from '../services/firebase';
 import { connectSocket, disconnectSocket } from '../services/socket';
 import { useChatStore } from '../store/chatStore';
-import { useCallStore } from '../store/callStore';
 
 const Home = () => {
   const [activeTab, setActiveTab] = useState('chats');
-  const [showCall, setShowCall] = useState(false);
   const selectedChat = useChatStore((state) => state.selectedChat);
-  const incomingCall = useCallStore((state) => state.incomingCall);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
@@ -26,15 +22,11 @@ const Home = () => {
     };
   }, []);
 
-  if (showCall || incomingCall) {
-    return <CallWindow onClose={() => setShowCall(false)} />;
-  }
-
   return (
     <div className="flex h-screen bg-whatsapp-bg2">
       <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
       {selectedChat ? (
-        <ChatWindow chat={selectedChat} onCall={() => setShowCall(true)} />
+        <ChatWindow chat={selectedChat} />
       ) : (
         <div className="flex-1 flex items-center justify-center bg-gradient-to-br from-whatsapp-bg to-whatsapp-bg2">
           <div className="text-center">

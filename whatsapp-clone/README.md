@@ -6,7 +6,7 @@ A full-featured real-time messaging application built with React, Firebase, and 
 
 - **Real-time Messaging**: Send and receive messages instantly
 - **Group Chats**: Create and manage group conversations
-- **Video & Audio Calls**: Make peer-to-peer calls using PeerJS
+- **Calls**: Temporarily unavailable
 - **User Profiles**: Manage user information and settings
 - **Typing Indicators**: See when users are typing
 - **Call History**: Track your call history
@@ -165,7 +165,6 @@ Socket connections require a valid Firebase ID token and an allowed browser orig
 ### Client → Server
 - `send_message`: Send a message
 - `typing`: User is typing
-- `call_user`: Initiate a call
 - `answer_call`: Accept a call
 
 ### Server → Client
@@ -173,7 +172,6 @@ Socket connections require a valid Firebase ID token and an allowed browser orig
 - `user_offline`: User goes offline
 - `receive_message`: Receive a message
 - `user_typing`: User is typing
-- `incoming_call`: Incoming call notification
 - `call_answered`: Call accepted
 
 ## Future Enhancements

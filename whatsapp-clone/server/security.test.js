@@ -1,8 +1,21 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { test } = require('node:test');
 const { isAllowedOrigin, isSafeSignal, verifyFirebaseIdToken } = require('./security');
+
+test('does not register the call initiation event', () => {
+  const serverSource = fs.readFileSync(path.join(__dirname, 'index.js'), 'utf8');
+  const chatWindowSource = fs.readFileSync(path.join(__dirname, '../src/components/ChatWindow.jsx'), 'utf8');
+  const homeSource = fs.readFileSync(path.join(__dirname, '../src/pages/Home.jsx'), 'utf8');
+
+  assert.doesNotMatch(serverSource, /socket\.on\(['"]call_user['"]/);
+  assert.match(chatWindowSource, /disabled\s+aria-label="Voice calls unavailable"/);
+  assert.match(chatWindowSource, /disabled\s+aria-label="Video calls unavailable"/);
+  assert.doesNotMatch(homeSource, /CallWindow|setShowCall/);
+});
 
 test('rejects missing or oversized Firebase tokens without a provider request', async () => {
   let lookupCount = 0;

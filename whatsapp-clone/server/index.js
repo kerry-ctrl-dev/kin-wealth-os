@@ -88,34 +88,6 @@ io.on('connection', (socket) => {
     });
   });
 
-  // Handle call initiation
-  socket.on('call_user', (data) => {
-    if (!isRecord(data) || !isSafeSignal(data.signal)) return;
-    const recipientSocketId = activeRecipient(data.recipientSocketId);
-    if (!recipientSocketId || recipientSocketId === socket.id) return;
-
-    const now = Date.now();
-    for (const [callId, call] of activeCalls) {
-      if (
-        now - call.createdAt > 120000 ||
-        !activeUsers.has(call.callerSocketId) ||
-        !activeUsers.has(call.recipientSocketId)
-      ) {
-        activeCalls.delete(callId);
-      }
-    }
-
-    const callId = crypto.randomUUID();
-    activeCalls.set(callId, { callerSocketId: socket.id, recipientSocketId, createdAt: now });
-    io.to(recipientSocketId).emit('incoming_call', {
-      callId,
-      callerId: socket.id,
-      callerUid: user.uid,
-      callerName: user.displayName,
-      signal: data.signal,
-    });
-  });
-
   // Handle call answer
   socket.on('answer_call', (data) => {
     if (!isRecord(data) || typeof data.callId !== 'string' || !isSafeSignal(data.signal)) return;

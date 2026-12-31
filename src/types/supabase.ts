@@ -67,7 +67,7 @@ export type Database = {
         Row: {
           id: string;
           user_id: string;
-          type: 'income' | 'expense';
+          type: "income" | "expense";
           amount: number;
           source_or_category: string;
           frequency: string;
@@ -79,7 +79,7 @@ export type Database = {
         Insert: {
           id?: string;
           user_id: string;
-          type: 'income' | 'expense';
+          type: "income" | "expense";
           amount: number;
           source_or_category: string;
           frequency: string;
@@ -91,7 +91,7 @@ export type Database = {
         Update: {
           id?: string;
           user_id?: string;
-          type?: 'income' | 'expense';
+          type?: "income" | "expense";
           amount?: number;
           source_or_category?: string;
           frequency?: string;

@@ -24,10 +24,18 @@ function AchievementsPage() {
   const stocksConc = byCategory(a).STOCKS / total;
   const streak = computeStreak((income.data ?? []).map((x) => x.date));
   const g = goals.data ?? [];
-  const avgGoal = g.length ? g.reduce((s, x) => s + Math.min(1, Number(x.current) / (Number(x.target) || 1)), 0) / g.length : 0;
+  const avgGoal = g.length
+    ? g.reduce((s, x) => s + Math.min(1, Number(x.current) / (Number(x.target) || 1)), 0) / g.length
+    : 0;
   const rem = reminders.data ?? [];
   const remRate = rem.length ? rem.filter((r) => r.completed).length / rem.length : 1;
-  const { score } = disciplineScore({ streakMonths: streak, liquidityRatio: liquidityRatio(a), avgGoalProgress: avgGoal, reminderCompletionRate: remRate, stocksConcentration: stocksConc });
+  const { score } = disciplineScore({
+    streakMonths: streak,
+    liquidityRatio: liquidityRatio(a),
+    avgGoalProgress: avgGoal,
+    reminderCompletionRate: remRate,
+    stocksConcentration: stocksConc,
+  });
 
   const badges = computeBadges(a, income.data ?? [], g, score);
   const unlocked = badges.filter((b) => b.unlocked).length;
@@ -37,7 +45,6 @@ function AchievementsPage() {
       <SectionHeading
         title="Achievements"
         sub={`${unlocked} of ${badges.length} badges earned · keep building the habit`}
-       
       />
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {badges.map((b) => (
@@ -46,16 +53,22 @@ function AchievementsPage() {
             className={`fintech-card p-5 transition ${b.unlocked ? "" : "opacity-60"}`}
           >
             <div className="flex items-start gap-3">
-              <div className={`h-12 w-12 grid place-items-center rounded-xl text-2xl ${b.unlocked ? "bg-primary/15" : "bg-muted"}`}>
+              <div
+                className={`h-12 w-12 grid place-items-center rounded-xl text-2xl ${b.unlocked ? "bg-primary/15" : "bg-muted"}`}
+              >
                 {b.emoji}
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
                   <div className="font-semibold truncate">{b.title}</div>
                   {b.unlocked ? (
-                    <span className="text-[10px] uppercase tracking-widest text-[color:var(--success)]">Unlocked</span>
+                    <span className="text-[10px] uppercase tracking-widest text-[color:var(--success)]">
+                      Unlocked
+                    </span>
                   ) : (
-                    <span className="text-[10px] uppercase tracking-widest text-muted-foreground">Locked</span>
+                    <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                      Locked
+                    </span>
                   )}
                 </div>
                 <p className="text-xs text-muted-foreground mt-1">{b.description}</p>

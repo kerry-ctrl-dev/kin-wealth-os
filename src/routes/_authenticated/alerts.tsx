@@ -27,10 +27,15 @@ function AlertsPage() {
       const computed = generateAlerts(assets.data ?? [], income.data ?? []);
       await supabase.from("alerts").delete().eq("user_id", uid);
       if (computed.length === 0) return;
-      const { error } = await supabase.from("alerts").insert(computed.map((c) => ({ ...c, user_id: uid })));
+      const { error } = await supabase
+        .from("alerts")
+        .insert(computed.map((c) => ({ ...c, user_id: uid })));
       if (error) throw error;
     },
-    onSuccess: () => { toast.success("Alerts refreshed"); qc.invalidateQueries({ queryKey: ["alerts"] }); },
+    onSuccess: () => {
+      toast.success("Alerts refreshed");
+      qc.invalidateQueries({ queryKey: ["alerts"] });
+    },
   });
 
   const del = useMutation({
@@ -50,29 +55,53 @@ function AlertsPage() {
 
   return (
     <div>
-      <SectionHeading title="Alerts" sub="Liquidity, performance and volatility warnings."
-        action={<Button onClick={() => regen.mutate()} variant="secondary"><RefreshCw className="h-4 w-4" /> Recompute</Button>} />
+      <SectionHeading
+        title="Alerts"
+        sub="Liquidity, performance and volatility warnings."
+        action={
+          <Button onClick={() => regen.mutate()} variant="secondary">
+            <RefreshCw className="h-4 w-4" /> Recompute
+          </Button>
+        }
+      />
       <div className="space-y-3">
         {(alerts.data ?? []).map((al) => {
-          const tone = al.severity === "DANGER" ? "var(--danger)" : al.severity === "WARNING" ? "var(--warning)" : "var(--muted-foreground)";
+          const tone =
+            al.severity === "DANGER"
+              ? "var(--danger)"
+              : al.severity === "WARNING"
+                ? "var(--warning)"
+                : "var(--muted-foreground)";
           return (
             <div key={al.id} className="fintech-card p-4 flex items-start gap-4">
-              <div className="h-10 w-10 rounded-lg grid place-items-center" style={{ background: `color-mix(in oklab, ${tone} 15%, transparent)`, color: tone }}>
+              <div
+                className="h-10 w-10 rounded-lg grid place-items-center"
+                style={{ background: `color-mix(in oklab, ${tone} 15%, transparent)`, color: tone }}
+              >
                 <Bell className="h-5 w-5" />
               </div>
               <div className="flex-1">
-                <div className="flex items-center gap-2 text-xs uppercase tracking-widest font-semibold" style={{ color: tone }}>
+                <div
+                  className="flex items-center gap-2 text-xs uppercase tracking-widest font-semibold"
+                  style={{ color: tone }}
+                >
                   {al.severity} · {al.type}
                 </div>
                 <p className="text-sm mt-1">{al.message}</p>
-                <p className="text-[10px] text-muted-foreground mt-1">{new Date(al.date).toLocaleString()}</p>
+                <p className="text-[10px] text-muted-foreground mt-1">
+                  {new Date(al.date).toLocaleString()}
+                </p>
               </div>
-              <Button variant="ghost" size="icon" onClick={() => del.mutate(al.id)}><Trash2 className="h-4 w-4" /></Button>
+              <Button variant="ghost" size="icon" onClick={() => del.mutate(al.id)}>
+                <Trash2 className="h-4 w-4" />
+              </Button>
             </div>
           );
         })}
         {(alerts.data ?? []).length === 0 && (
-          <div className="fintech-card p-6 text-sm text-muted-foreground">No alerts — your portfolio looks healthy.</div>
+          <div className="fintech-card p-6 text-sm text-muted-foreground">
+            No alerts — your portfolio looks healthy.
+          </div>
         )}
       </div>
     </div>

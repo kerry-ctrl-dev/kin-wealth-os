@@ -23,12 +23,25 @@ export async function processDueRecurring() {
   for (const r of rows) {
     try {
       if (r.type === "income") {
-        await supabase.from("income").insert({ user_id: u.user.id, source: r.label, amount: Number(r.amount), date: new Date().toISOString() });
+        await supabase.from("income").insert({
+          user_id: u.user.id,
+          source: r.label,
+          amount: Number(r.amount),
+          date: new Date().toISOString(),
+        });
       } else {
-        await supabase.from("expenses").insert({ user_id: u.user.id, category: r.label, amount: Number(r.amount), date: new Date().toISOString() });
+        await supabase.from("expenses").insert({
+          user_id: u.user.id,
+          category: r.label,
+          amount: Number(r.amount),
+          date: new Date().toISOString(),
+        });
       }
       const next = advance(new Date(r.next_run), r.frequency);
-      await supabase.from("recurring").update({ next_run: next.toISOString().slice(0, 10) }).eq("id", r.id);
+      await supabase
+        .from("recurring")
+        .update({ next_run: next.toISOString().slice(0, 10) })
+        .eq("id", r.id);
     } catch (e) {
       console.error("recurring run failed", e);
     }

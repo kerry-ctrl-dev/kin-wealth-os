@@ -1,27 +1,25 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Activity,
-  Award,
-  Bell,
   BellRing,
   Calendar,
   ChevronDown,
   Coins,
   FileText,
-  FolderLock,
-  Home as HomeIcon,
+  Boxes,
   LayoutDashboard,
   LineChart,
   LogOut,
   PieChart,
   ReceiptText,
-  Repeat,
   Settings,
   Sparkles,
   Target,
   Wallet,
   Wallet as WalletIcon,
+  Palette,
+  Zap,
 } from "lucide-react";
 import logo from "@/assets/logo.png";
 import {
@@ -42,15 +40,18 @@ import { toast } from "sonner";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { profileQuery } from "@/lib/queries";
 import { useAvatarUrl } from "@/hooks/use-avatar-url";
+import { cn } from "@/lib/utils";
 
-const sections = [
+type NavItem = { title: string; url: string; icon: typeof LayoutDashboard; hint: string };
+type NavSection = { label: string; items: NavItem[] };
+
+const sections: NavSection[] = [
   {
     label: "Overview",
     items: [
       { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard, hint: "Daily summary" },
       { title: "Analytics", url: "/charts", icon: LineChart, hint: "Performance trends" },
       { title: "Reports", url: "/reports", icon: FileText, hint: "Exports and insights" },
-      { title: "Alerts", url: "/alerts", icon: Bell, hint: "Watch important changes" },
     ],
   },
   {
@@ -60,7 +61,6 @@ const sections = [
       { title: "Expenses", url: "/expenses", icon: ReceiptText, hint: "Monitor spending" },
       { title: "Budgets", url: "/budgets", icon: WalletIcon, hint: "Plan monthly limits" },
       { title: "Goals", url: "/goals", icon: Target, hint: "Save with purpose" },
-      { title: "Recurring", url: "/recurring", icon: Repeat, hint: "Automate entries" },
       { title: "Reminders", url: "/reminders", icon: BellRing, hint: "Stay on top of tasks" },
       { title: "Calendar", url: "/calendar", icon: Calendar, hint: "See upcoming items" },
     ],
@@ -70,30 +70,43 @@ const sections = [
     items: [
       { title: "Investments", url: "/portfolio", icon: PieChart, hint: "Allocation and holdings" },
       {
-        title: "Personal Assets",
+        title: "Assets Manager",
         url: "/personal-assets",
-        icon: HomeIcon,
+        icon: Boxes,
         hint: "Property and valuables",
       },
       { title: "Loans", url: "/loans", icon: Coins, hint: "Debts and lending" },
       { title: "Projections", url: "/projections", icon: Activity, hint: "Forward planning" },
-      { title: "Vault", url: "/vault", icon: FolderLock, hint: "Important documents" },
-      { title: "Achievements", url: "/achievements", icon: Award, hint: "Progress milestones" },
       { title: "AI Assistant", url: "/assistant", icon: Sparkles, hint: "Ask Aria" },
+      { title: "Alerts", url: "/alerts", icon: Zap, hint: "Configure triggers" },
+      { title: "Appearance", url: "/appearance", icon: Palette, hint: "Theme, palette, density" },
       { title: "Settings", url: "/settings", icon: Settings, hint: "Profile and preferences" },
     ],
   },
-] as const;
+];
 
 export function AppSidebar() {
-  const { isMobile, setOpenMobile, state } = useSidebar();
+  const { isMobile, setOpenMobile, setOpen, state } = useSidebar();
   const collapsed = state === "collapsed";
+  const hoverOpened = useRef(false);
+
+  function handleMouseEnter() {
+    if (isMobile || !collapsed) return;
+    hoverOpened.current = true;
+    setOpen(true);
+  }
+  function handleMouseLeave() {
+    if (isMobile || !hoverOpened.current) return;
+    hoverOpened.current = false;
+    setOpen(false);
+  }
+
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const activeSection = useMemo(() => {
     const match = sections.find((section) => section.items.some((item) => item.url === pathname));
     return match?.label ?? sections[0].label;
   }, [pathname]);
-  const [openSection, setOpenSection] = useState(activeSection);
+  const [openSection, setOpenSection] = useState<string>(activeSection);
   const navigate = useNavigate();
   const qc = useQueryClient();
   const profile = useQuery(profileQuery());
@@ -115,7 +128,7 @@ export function AppSidebar() {
   const initials = first.slice(0, 2).toUpperCase();
   const profession = profile.data?.profession ?? "—";
   const avatarUrl = useAvatarUrl(profile.data?.avatar_url).data;
-  const memberLabel = profile.data?.email ?? "Your financial workspace";
+  const memberLabel = profile.data?.full_name ?? "Your financial workspace";
 
   function handleNavigate() {
     if (isMobile) setOpenMobile(false);
@@ -124,34 +137,45 @@ export function AppSidebar() {
   const primaryItems = useMemo(() => {
     const urls = new Set([
       "/dashboard",
+      "/charts",
       "/portfolio",
-      "/expenses",
       "/income",
+      "/expenses",
       "/goals",
-      "/settings",
     ]);
     return sections.flatMap((section) => section.items).filter((item) => urls.has(item.url));
   }, []);
 
   return (
-    <Sidebar collapsible="icon">
-      <SidebarHeader className="border-b border-sidebar-border">
+    <Sidebar
+      collapsible="icon"
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+    >
+
+      <SidebarHeader className="border-b border-sidebar-border/80">
         <div className="flex items-center gap-3 px-3 py-3">
-          <div className="grid h-10 w-10 place-items-center rounded-2xl border border-sidebar-border bg-sidebar-accent/40">
-            <img src={logo} alt="Wealth OS logo" className="h-6 w-6" />
-          </div>
+          <img
+            src={logo}
+            alt="MalinGu logo"
+            width={1024}
+            height={1024}
+            className="h-10 w-10 shrink-0 rounded-2xl border border-[color:var(--glass-border)] object-cover shadow-[var(--shadow-soft)]"
+          />
           {!collapsed && (
             <div className="leading-tight">
-              <div className="text-sm font-semibold">Wealth OS</div>
+              <div className="font-display text-2xl tracking-[0.14em] text-[color:var(--gold)]">
+                MALINGU
+              </div>
               <div className="text-[10px] uppercase tracking-[0.24em] text-muted-foreground">
-                Calm money management
+                Mali Yangu · My Wealth
               </div>
             </div>
           )}
         </div>
         {!collapsed && (
-          <div className="px-3 pb-4">
-            <div className="rounded-2xl border border-sidebar-border bg-sidebar-accent/35 p-3.5 shadow-[var(--shadow-card)]">
+          <div className="px-3 pb-3">
+            <div className="glass-panel animate-panel-in p-3">
               <div className="flex items-center gap-3">
                 {avatarUrl ? (
                   <img
@@ -160,7 +184,7 @@ export function AppSidebar() {
                     className="h-10 w-10 rounded-full border border-sidebar-border object-cover"
                   />
                 ) : (
-                  <div className="grid h-10 w-10 place-items-center rounded-full bg-primary/15 text-xs font-semibold text-primary">
+                  <div className="grid h-10 w-10 place-items-center rounded-full bg-[image:var(--gradient-gold)] text-xs font-semibold text-[color:var(--gold-foreground)]">
                     {initials}
                   </div>
                 )}
@@ -169,14 +193,9 @@ export function AppSidebar() {
                   <div className="truncate text-[11px] text-muted-foreground">{profession}</div>
                 </div>
               </div>
-              <div className="mt-3 rounded-xl border border-sidebar-border bg-background/35 px-3 py-2.5">
-                <div className="text-[10px] uppercase tracking-[0.24em] text-muted-foreground">
-                  Workspace
-                </div>
-                <div className="mt-1 truncate text-sm text-sidebar-foreground">{memberLabel}</div>
-                <div className="mt-2 text-xs text-muted-foreground">
-                  Start from the dashboard, then dive into the areas that need attention.
-                </div>
+              <div className="mt-3 flex items-center justify-between gap-2 border-t border-sidebar-border/70 pt-3">
+                <span className="truncate text-xs text-muted-foreground">{memberLabel}</span>
+                <span className="h-2 w-2 shrink-0 rounded-full bg-[color:var(--emerald)]" aria-label="Workspace active" />
               </div>
             </div>
           </div>
@@ -192,13 +211,18 @@ export function AppSidebar() {
                   const active = pathname === item.url;
                   return (
                     <SidebarMenuItem key={item.title}>
-                      <SidebarMenuButton asChild isActive={active}>
+                      <SidebarMenuButton asChild isActive={active} tooltip={item.title}>
                         <Link
                           to={item.url}
                           className="flex items-center gap-2"
                           onClick={handleNavigate}
                         >
-                          <item.icon className="h-4 w-4 shrink-0" />
+                          <item.icon
+                            className={cn(
+                              "h-4 w-4 shrink-0 transition-colors duration-300",
+                              active && "text-[color:var(--gold)]",
+                            )}
+                          />
                           {!collapsed && <span>{item.title}</span>}
                         </Link>
                       </SidebarMenuButton>
@@ -233,7 +257,7 @@ export function AppSidebar() {
                 </SidebarGroupLabel>
                 {isOpen ? (
                   <SidebarGroupContent>
-                    <SidebarMenu>
+                    <SidebarMenu className="animate-panel-in">
                       {section.items.map((item) => {
                         const active = pathname === item.url;
                         return (
@@ -241,14 +265,26 @@ export function AppSidebar() {
                             <SidebarMenuButton
                               asChild
                               isActive={active}
-                              className="h-auto rounded-xl px-2.5 py-2.5 data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-foreground"
+                              className={cn(
+                                "h-auto rounded-xl px-2.5 py-2.5 transition-colors duration-300 data-[active=true]:text-sidebar-foreground",
+                                active
+                                  ? "nav-active data-[active=true]:bg-transparent"
+                                  : "hover:bg-sidebar-accent/40",
+                              )}
                             >
                               <Link
                                 to={item.url}
                                 className="flex items-start gap-3"
                                 onClick={handleNavigate}
                               >
-                                <item.icon className="mt-0.5 h-4 w-4 shrink-0" />
+                                <item.icon
+                                  className={cn(
+                                    "mt-0.5 h-4 w-4 shrink-0 transition-colors duration-300",
+                                    active
+                                      ? "text-[color:var(--gold)]"
+                                      : "text-muted-foreground group-hover/menu-item:text-[color:var(--emerald)]",
+                                  )}
+                                />
                                 <span className="min-w-0">
                                   <span className="block text-sm font-medium">{item.title}</span>
                                   <span className="block truncate text-[11px] text-muted-foreground">

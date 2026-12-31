@@ -14,7 +14,7 @@ import { toast } from "sonner";
 import { Plus, Trash2 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/income")({
-  head: () => ({ meta: [{ title: "Income — Wealth OS" }] }),
+  head: () => ({ meta: [{ title: "Income — MalinGu" }] }),
   component: IncomePage,
 });
 
@@ -73,7 +73,7 @@ function IncomePage() {
 
   return (
     <div>
-      <SectionHeading title="Income" sub="Track every shilling earned. Optionally auto-allocate each entry across MMF / Stocks / REITs / Savings." />
+      <SectionHeading title="Income" sub="Log earnings, auto-allocate." />
       <form
         className="fintech-card p-5 mb-6 space-y-4"
         onSubmit={(e) => {
@@ -83,7 +83,7 @@ function IncomePage() {
           addIncome.mutate({ ...parsed.data, autoAllocate });
         }}
       >
-        <div className="grid sm:grid-cols-[1fr_180px_auto] gap-3 items-end">
+        <div className="bento-grid grid sm:grid-cols-[1fr_180px_auto] gap-3 items-endgrid-cols-[1fr_180px_auto] gap-3 items-end">
           <div className="space-y-2">
             <Label htmlFor="src">Source</Label>
             <Input id="src" value={source} onChange={(e) => setSource(e.target.value)} placeholder="Stipend, side hustle…" />
@@ -116,7 +116,7 @@ function IncomePage() {
                 <td className="p-3 text-right"><Button size="icon" variant="ghost" onClick={() => del.mutate(i.id)}><Trash2 className="h-4 w-4" /></Button></td>
               </tr>
             ))}
-            {(income ?? []).length === 0 && <tr><td colSpan={4} className="p-6 text-center text-muted-foreground">No income yet.</td></tr>}
+            {(income ?? []).length === 0 && <tr><td colSpan={4} className="p-6 text-center text-muted-foreground">Add your first payday to unlock allocation.</td></tr>}
           </tbody>
         </table>
       </div>

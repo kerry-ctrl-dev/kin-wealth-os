@@ -6,15 +6,19 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 import { Analytics } from "@vercel/analytics/react";
 
 import appCss from "../styles.css?url";
-import faviconUrl from "../assets/logo.png?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
+import { APPEARANCE_BOOT_SCRIPT } from "@/lib/appearance";
+import { registerServiceWorker } from "@/lib/register-sw";
+import { useOfflineSync } from "@/hooks/use-offline-sync";
+import { OfflineConflictDialog } from "@/components/OfflineConflictDialog";
 
 function NotFoundComponent() {
   return (
@@ -38,7 +42,7 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
@@ -81,24 +85,47 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Wealth OS" },
-      { name: "description", content: "For Kenyan investors, tracking wealth across disparate platforms like M-Pesa, bank apps, CDS accounts, and MMFs is messy and fragmented.  Wealth OS solves that." },
-      { property: "og:title", content: "Wealth OS" },
-      { property: "og:description", content: "For Kenyan investors, tracking wealth across disparate platforms like M-Pesa, bank apps, CDS accounts, and MMFs is messy and fragmented.  Wealth OS solves that." },
+      { name: "theme-color", content: "#c9a227" },
+      { title: "MalinGu" },
+      { name: "description", content: "For Kenyan investors, tracking wealth across disparate platforms like M-Pesa, bank apps, CDS accounts, and MMFs is messy and fragmented.  MalinGu solves that." },
+      { property: "og:title", content: "MalinGu" },
+      { property: "og:description", content: "For Kenyan investors, tracking wealth across disparate platforms like M-Pesa, bank apps, CDS accounts, and MMFs is messy and fragmented.  MalinGu solves that." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Wealth OS" },
-      { name: "twitter:description", content: "For Kenyan investors, tracking wealth across disparate platforms like M-Pesa, bank apps, CDS accounts, and MMFs is messy and fragmented.  Wealth OS solves that." },
+      { name: "twitter:title", content: "MalinGu" },
+      { name: "twitter:description", content: "For Kenyan investors, tracking wealth across disparate platforms like M-Pesa, bank apps, CDS accounts, and MMFs is messy and fragmented.  MalinGu solves that." },
       { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/064ce3b5-745b-4583-8a08-a4d56522b4d7" },
       { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/064ce3b5-745b-4583-8a08-a4d56522b4d7" },
     ],
+
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", type: "image/png", href: faviconUrl },
+      { rel: "icon", type: "image/png", href: "/favicon.png" },
+      { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
+      { rel: "manifest", href: "/site.webmanifest" },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap",
+      },
     ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "MalinGu",
+          url: "https://malingu.lovable.app",
+          description: "Personal Wealth OS for Kenyan investors.",
+        }),
+      },
+    ],
+
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -111,6 +138,7 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
+        <script dangerouslySetInnerHTML={{ __html: APPEARANCE_BOOT_SCRIPT }} />
       </head>
       <body>
         {children}
@@ -126,6 +154,12 @@ function RootComponent() {
   const router = useRouter();
 
   useEffect(() => {
+    registerServiceWorker();
+  }, []);
+
+  useOfflineSync(queryClient);
+
+  useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       router.invalidate();
@@ -137,6 +171,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <Outlet />
+      <OfflineConflictDialog queryClient={queryClient} />
       <Toaster richColors theme="dark" position="top-right" />
     </QueryClientProvider>
   );

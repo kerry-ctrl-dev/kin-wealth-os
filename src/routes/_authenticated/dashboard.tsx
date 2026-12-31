@@ -177,6 +177,7 @@ function Dashboard() {
   const [trendRange, setTrendRange] = useState<"7D" | "30D" | "90D" | "ALL">(
     () => loadAppearance().defaultRange,
   );
+  const [catFilter, setCatFilter] = useState<AssetCategory | "ALL">("ALL");
   const [compare, setCompare] = useState<boolean>(() => {
     if (typeof window === "undefined") return false;
     return window.localStorage.getItem("malingu:dash:compare") === "1";
@@ -278,24 +279,24 @@ function Dashboard() {
   const recent = i.slice(0, 5);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <SectionHeading
-        title="Mali Yangu Command Center"
-        sub="Your wealth, your future, your control — all in one Kenyan-built cockpit."
+        title="Overview"
+        sub="Your financial picture, in one place."
       />
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(320px,0.9fr)]">
-        <div className="fintech-card relative overflow-hidden p-6 sm:p-7">
+      <div className="bento-grid grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(320px,0.9fr)]">
+        <div className="fintech-card relative overflow-hidden p-5 sm:p-7">
           <div
-            className="absolute inset-0 -z-10 opacity-35"
-            style={{ background: "var(--gradient-primary)" }}
+            className="pointer-events-none absolute -top-24 -right-24 -z-10 h-64 w-64 rounded-full blur-3xl"
+            style={{ background: "color-mix(in oklab, var(--gold) 12%, transparent)" }}
           />
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="max-w-2xl">
-              <div className="flex items-center gap-2 text-xs uppercase tracking-[0.24em] text-muted-foreground">
+              <div className="flex items-center gap-2 text-xs uppercase tracking-[0.24em] text-[color:var(--gold)]">
                 <Sparkles className="h-3.5 w-3.5" /> Mali Yangu · Today
               </div>
-              <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+              <h1 className="mt-2 text-4xl tracking-wide sm:text-5xl">
                 {greeting.text} <span>{greeting.emoji}</span>
               </h1>
               <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
@@ -315,8 +316,12 @@ function Dashboard() {
             </div>
           </div>
 
-          <div className="mt-6 grid gap-3 sm:grid-cols-3">
-            <OverviewStat label="Net worth" value={fmtKES(nw)} helper="Your assets minus debt" />
+          <div className="mt-6 grid gap-3 sm:grid-cols-[1.25fr_1fr_1fr]">
+            <div className="rounded-2xl border border-[color:var(--glass-border)] bg-background/45 p-4 backdrop-blur-sm">
+              <div className="text-[11px] uppercase tracking-[0.24em] text-muted-foreground">Net worth</div>
+              <div className="mt-1 metric-value text-3xl font-semibold text-[color:var(--gold)] sm:text-4xl">{fmtKES(nw)}</div>
+              <div className="mt-1 text-xs text-muted-foreground">Assets minus debt</div>
+            </div>
             <OverviewStat
               label="Available cash"
               value={fmtKES(availableCash)}
@@ -375,7 +380,7 @@ function Dashboard() {
 
       <QuickActions />
 
-      <div className="grid lg:grid-cols-3 gap-4">
+      <div className="bento-grid grid lg:grid-cols-3 gap-4">
         <div className="fintech-card p-6 lg:col-span-2">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 mb-3 sm:flex sm:flex-wrap sm:items-center sm:justify-between">
             <div className="min-w-0">
@@ -559,7 +564,7 @@ function Dashboard() {
             <p className="text-sm text-muted-foreground py-6">
               {trendAll.length > 0
                 ? "Not enough data in this range — try a wider window."
-                : "Snapshots are captured automatically — your trend will appear here as your portfolio evolves."}
+                : "Your trend appears as snapshots build up."}
             </p>
           )}
         </div>
@@ -598,18 +603,12 @@ function Dashboard() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="bento-grid grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
         <MetricCard
           label="Total Assets"
           value={fmtKES(total)}
           sub={<span>Invested: {fmtKES(invested)}</span>}
           icon={<Wallet className="h-4 w-4" />}
-        />
-        <MetricCard
-          label="Net Worth"
-          value={fmtKES(nw)}
-          sub={`Invest ${fmtKES(total)} + Items ${fmtKES(personalVal)} − Debt ${fmtKES(debt)}`}
-          icon={<TrendingUp className="h-4 w-4" />}
         />
         <MetricCard
           label="ROI"
@@ -636,7 +635,7 @@ function Dashboard() {
         />
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className="bento-grid grid grid-cols-2 lg:grid-cols-3 gap-3">
         <MetricCard
           label="Available cash"
           value={fmtKES(availableCash)}
@@ -659,7 +658,7 @@ function Dashboard() {
         />
       </div>
 
-      <div className="grid lg:grid-cols-3 gap-4">
+      <div className="bento-grid grid lg:grid-cols-3 gap-4">
         <div className="fintech-card p-6 lg:col-span-2">
           <div className="flex items-center justify-between mb-2">
             <div>
@@ -668,13 +667,34 @@ function Dashboard() {
             </div>
             <RiskBadge risk={risk} />
           </div>
-          <div className="grid sm:grid-cols-5 items-center gap-4">
+          <div className="flex flex-wrap gap-2 mb-4">
+            {([
+              ["ALL", "All"],
+              ["MMF", "MMF"],
+              ["STOCKS", "NSE"],
+              ["REITS", "REITs"],
+            ] as const).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setCatFilter(key as AssetCategory | "ALL")}
+                className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                  catFilter === key
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="bento-grid grid sm:grid-cols-5 items-center gap-4">
             <div className="sm:col-span-2">
               <AllocationDonut data={allocation} />
             </div>
             <div className="sm:col-span-3 space-y-2">
               {(Object.keys(cats) as AssetCategory[])
-                .filter((c) => cats[c] > 0)
+                .filter((c) => cats[c] > 0 && (catFilter === "ALL" || c === catFilter))
                 .map((c) => {
                   const pct = total ? (cats[c] / total) * 100 : 0;
                   return (
@@ -697,13 +717,17 @@ function Dashboard() {
                     </div>
                   );
                 })}
+              {catFilter !== "ALL" && cats[catFilter as AssetCategory] === 0 && (
+                <p className="text-sm text-muted-foreground">Nothing held here yet.</p>
+              )}
               {total === 0 && (
                 <p className="text-sm text-muted-foreground">
-                  Add income on the Income page to bootstrap your allocation.
+                  Add income to unlock your allocation plan.
                 </p>
               )}
             </div>
           </div>
+
         </div>
 
         <div className="fintech-card p-6">
@@ -745,7 +769,7 @@ function Dashboard() {
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-4">
+      <div className="bento-grid grid lg:grid-cols-2 gap-4">
         <div className="fintech-card p-6">
           <h2 className="font-semibold tracking-tight mb-3">Recent Income</h2>
           <div className="divide-y divide-border">
@@ -760,7 +784,7 @@ function Dashboard() {
                 <div className="metric-value">{fmtKES(Number(r.amount))}</div>
               </div>
             ))}
-            {recent.length === 0 && <p className="text-sm text-muted-foreground">No income yet.</p>}
+            {recent.length === 0 && <p className="empty-state">Add a payday to unlock allocation.</p>}
           </div>
         </div>
 
@@ -864,29 +888,29 @@ function QuickActions() {
   const actions = [
     {
       to: "/income",
-      label: "Add Income",
+      label: "Add income",
       icon: Plus,
       detail: "Capture a salary, payment, or side hustle",
     },
     {
       to: "/portfolio",
-      label: "Add Investment",
+      label: "Add investment",
       icon: Wallet,
-      detail: "Update holdings and allocation",
+      detail: "Holdings and allocation",
     },
     {
       to: "/personal-assets",
-      label: "Add Asset",
+      label: "Add asset",
       icon: HomeIcon,
-      detail: "Track property and valuables",
+      detail: "Property and valuables",
     },
-    { to: "/loans", label: "Record Loan", icon: Coins, detail: "Log debt, lending, or repayments" },
-    { to: "/goals", label: "Create Goal", icon: TargetIcon, detail: "Set a new savings target" },
+    { to: "/loans", label: "Add loan", icon: Coins, detail: "Debt, lending, repayments" },
+    { to: "/goals", label: "Add goal", icon: TargetIcon, detail: "New savings target" },
     {
       to: "/reports",
       label: "Reports",
       icon: FileDown,
-      detail: "Export a polished financial snapshot",
+      detail: "Export your snapshot",
     },
   ] as const;
   return (
@@ -894,10 +918,10 @@ function QuickActions() {
       <div>
         <h2 className="text-sm font-semibold tracking-tight">Quick actions</h2>
         <p className="text-sm text-muted-foreground">
-          One tap into the moves that build Mali Yangu the fastest.
+          Fastest moves first.
         </p>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="bento-grid grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {actions.map((a) => (
           <Button
             key={a.to}

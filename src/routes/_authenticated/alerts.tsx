@@ -74,7 +74,7 @@ function AlertsPage() {
     <div className="mx-auto w-full max-w-4xl space-y-6">
       <SectionHeading
         title="Alerts & thresholds"
-        sub="Get notified in-app when liquidity, goals, budgets or risk cross your triggers."
+        sub="Get pinged when your triggers hit."
       />
 
       <div className="fintech-card p-6 space-y-6">
@@ -100,7 +100,7 @@ function AlertsPage() {
         />
         <NumberField
           label="Budget usage warning (%)"
-          help="Warn when a category's spend hits this share of its monthly budget."
+          help="Warn at this share of a category budget."
           value={p.budgetOverPct}
           onChange={(n) => setP({ ...p, budgetOverPct: n })}
         />
@@ -128,7 +128,7 @@ function AlertsPage() {
       <div className="fintech-card p-6">
         <h2 className="font-semibold mb-2">Preview ({preview.length})</h2>
         {preview.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Nothing tripping your triggers right now.</p>
+          <p className="empty-state">All clear — nothing needs your attention.</p>
         ) : (
           <ul className="space-y-2 text-sm">
             {preview.map((t) => (
@@ -144,7 +144,7 @@ function AlertsPage() {
       <div className="fintech-card p-6">
         <h2 className="font-semibold mb-2">Recent alerts</h2>
         {(alerts.data ?? []).length === 0 ? (
-          <p className="text-sm text-muted-foreground">No alerts yet.</p>
+          <p className="empty-state">Alerts land here when a threshold trips.</p>
         ) : (
           <ul className="space-y-2 text-sm">
             {(alerts.data ?? []).slice(0, 10).map((a) => (

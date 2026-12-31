@@ -34,7 +34,7 @@ A full-featured real-time messaging application built with React, Firebase, and 
 ## Setup Instructions
 
 ### Prerequisites
-- Node.js (v14+)
+- Node.js (v18+)
 - npm or yarn
 - Firebase Account
 
@@ -64,6 +64,8 @@ A full-featured real-time messaging application built with React, Firebase, and 
    REACT_APP_FIREBASE_APP_ID=your_app_id
    REACT_APP_SERVER_URL=http://localhost:5000
    ```
+
+   Copy `server/.env.example` to `server/.env` and set `FIREBASE_API_KEY` to the same Firebase web API key. Set `CLIENT_URL` to the exact address serving the frontend.
 
 4. **Install backend dependencies**
    ```bash
@@ -136,6 +138,7 @@ whatsapp-clone/
 
 ### Real-time Communication
 - Socket.io for instant message delivery
+- Socket connections require a verified Firebase sign-in
 - Typing indicators
 - Online/Offline status
 

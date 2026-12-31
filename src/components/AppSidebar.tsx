@@ -1,5 +1,5 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Activity,
   BellRing,
@@ -86,8 +86,21 @@ const sections: NavSection[] = [
 ];
 
 export function AppSidebar() {
-  const { isMobile, setOpenMobile, state } = useSidebar();
+  const { isMobile, setOpenMobile, setOpen, state } = useSidebar();
   const collapsed = state === "collapsed";
+  const hoverOpened = useRef(false);
+
+  function handleMouseEnter() {
+    if (isMobile || !collapsed) return;
+    hoverOpened.current = true;
+    setOpen(true);
+  }
+  function handleMouseLeave() {
+    if (isMobile || !hoverOpened.current) return;
+    hoverOpened.current = false;
+    setOpen(false);
+  }
+
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const activeSection = useMemo(() => {
     const match = sections.find((section) => section.items.some((item) => item.url === pathname));
@@ -124,34 +137,45 @@ export function AppSidebar() {
   const primaryItems = useMemo(() => {
     const urls = new Set([
       "/dashboard",
+      "/charts",
       "/portfolio",
-      "/expenses",
       "/income",
+      "/expenses",
       "/goals",
-      "/settings",
     ]);
     return sections.flatMap((section) => section.items).filter((item) => urls.has(item.url));
   }, []);
 
   return (
-    <Sidebar collapsible="icon">
-      <SidebarHeader className="border-b border-sidebar-border">
+    <Sidebar
+      collapsible="icon"
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+    >
+
+      <SidebarHeader className="border-b border-sidebar-border/80">
         <div className="flex items-center gap-3 px-3 py-3">
-          <div className="grid h-10 w-10 place-items-center rounded-2xl border border-[color:var(--glass-border)] bg-[image:var(--gradient-gold)]/10 shadow-[var(--shadow-soft)] backdrop-blur-md">
-            <img src={logo} alt="MalinGu logo" className="h-6 w-6" />
-          </div>
+          <img
+            src={logo}
+            alt="MalinGu logo"
+            width={1024}
+            height={1024}
+            className="h-10 w-10 shrink-0 rounded-2xl border border-[color:var(--glass-border)] object-cover shadow-[var(--shadow-soft)]"
+          />
           {!collapsed && (
             <div className="leading-tight">
-              <div className="text-sm font-semibold">MalinGu</div>
+              <div className="font-display text-2xl tracking-[0.14em] text-[color:var(--gold)]">
+                MALINGU
+              </div>
               <div className="text-[10px] uppercase tracking-[0.24em] text-muted-foreground">
-                Calm money management
+                Mali Yangu · My Wealth
               </div>
             </div>
           )}
         </div>
         {!collapsed && (
-          <div className="px-3 pb-4">
-            <div className="glass-panel animate-panel-in p-3.5">
+          <div className="px-3 pb-3">
+            <div className="glass-panel animate-panel-in p-3">
               <div className="flex items-center gap-3">
                 {avatarUrl ? (
                   <img
@@ -169,14 +193,9 @@ export function AppSidebar() {
                   <div className="truncate text-[11px] text-muted-foreground">{profession}</div>
                 </div>
               </div>
-              <div className="mt-3 rounded-xl border border-[color:var(--glass-border)] bg-background/25 px-3 py-2.5 backdrop-blur-sm">
-                <div className="text-[10px] uppercase tracking-[0.24em] text-muted-foreground">
-                  Workspace
-                </div>
-                <div className="mt-1 truncate text-sm text-sidebar-foreground">{memberLabel}</div>
-                <div className="mt-2 text-xs text-muted-foreground">
-                  Start from the dashboard, then dive into the areas that need attention.
-                </div>
+              <div className="mt-3 flex items-center justify-between gap-2 border-t border-sidebar-border/70 pt-3">
+                <span className="truncate text-xs text-muted-foreground">{memberLabel}</span>
+                <span className="h-2 w-2 shrink-0 rounded-full bg-[color:var(--emerald)]" aria-label="Workspace active" />
               </div>
             </div>
           </div>
@@ -192,7 +211,7 @@ export function AppSidebar() {
                   const active = pathname === item.url;
                   return (
                     <SidebarMenuItem key={item.title}>
-                      <SidebarMenuButton asChild isActive={active}>
+                      <SidebarMenuButton asChild isActive={active} tooltip={item.title}>
                         <Link
                           to={item.url}
                           className="flex items-center gap-2"

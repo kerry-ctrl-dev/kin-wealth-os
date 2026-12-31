@@ -3,6 +3,7 @@ const cors = require('cors');
 const http = require('http');
 const socketIO = require('socket.io');
 require('dotenv').config();
+const { createSocketAuthMiddleware, verifyFirebaseIdToken } = require('./security');
 
 const app = express();
 const server = http.createServer(app);
@@ -12,6 +13,8 @@ const io = socketIO(server, {
     methods: ['GET', 'POST'],
   },
 });
+
+io.use(createSocketAuthMiddleware(verifyFirebaseIdToken));
 
 app.use(cors());
 app.use(express.json());

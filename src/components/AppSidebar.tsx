@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   Activity,
@@ -5,6 +6,7 @@ import {
   Bell,
   BellRing,
   Calendar,
+  ChevronDown,
   Coins,
   FileText,
   FolderLock,
@@ -22,6 +24,8 @@ import {
   Wallet as WalletIcon,
 } from "lucide-react";
 import logo from "@/assets/logo.png";
+import { cn } from "@/lib/utils";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   Sidebar,
   SidebarContent,
@@ -91,6 +95,22 @@ export function AppSidebar() {
   const qc = useQueryClient();
   const profile = useQuery(profileQuery());
 
+  const activeSection = sections.find((s) => s.items.some((i) => i.url === pathname))?.label;
+  const [openSections, setOpenSections] = useState<string[]>(() =>
+    activeSection ? [activeSection] : [sections[0].label],
+  );
+
+  // Keep the section that owns the active route expanded.
+  useEffect(() => {
+    if (activeSection) {
+      setOpenSections((prev) => (prev.includes(activeSection) ? prev : [...prev, activeSection]));
+    }
+  }, [activeSection]);
+
+  function toggleSection(label: string, isOpen: boolean) {
+    setOpenSections((prev) => (isOpen ? [...prev, label] : prev.filter((l) => l !== label)));
+  }
+
   async function signOut() {
     await qc.cancelQueries();
     qc.clear();
@@ -159,44 +179,72 @@ export function AppSidebar() {
           </div>
         )}
       </SidebarHeader>
-      <SidebarContent>
-        {sections.map((section) => (
-          <SidebarGroup key={section.label}>
-            <SidebarGroupLabel>{section.label}</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {section.items.map((item) => {
-                  const active = pathname === item.url;
-                  return (
-                    <SidebarMenuItem key={item.title}>
-                      <SidebarMenuButton
-                        asChild
-                        isActive={active}
-                        className="h-auto rounded-xl px-2.5 py-2.5 data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-foreground"
-                      >
-                        <Link
-                          to={item.url}
-                          className="flex items-start gap-3"
-                          onClick={handleNavigate}
-                        >
-                          <item.icon className="mt-0.5 h-4 w-4 shrink-0" />
-                          {!collapsed && (
-                            <span className="min-w-0">
-                              <span className="block text-sm font-medium">{item.title}</span>
-                              <span className="block truncate text-[11px] text-muted-foreground">
-                                {item.hint}
-                              </span>
-                            </span>
-                          )}
-                        </Link>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  );
-                })}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        ))}
+      <SidebarContent className="gap-1 px-1 py-2">
+        {sections.map((section) => {
+          const isOpen = collapsed || openSections.includes(section.label);
+          const hasActive = section.items.some((item) => item.url === pathname);
+
+          return (
+            <Collapsible
+              key={section.label}
+              open={isOpen}
+              onOpenChange={(o) => !collapsed && toggleSection(section.label, o)}
+            >
+              <SidebarGroup className="p-1">
+                <CollapsibleTrigger asChild>
+                  <SidebarGroupLabel
+                    className={cn(
+                      "cursor-pointer justify-between text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors hover:text-sidebar-foreground",
+                      hasActive && "text-sidebar-foreground",
+                    )}
+                  >
+                    {section.label}
+                    <ChevronDown
+                      className={cn(
+                        "h-3.5 w-3.5 shrink-0 opacity-60 transition-transform duration-200 group-data-[collapsible=icon]:hidden",
+                        isOpen && "rotate-180",
+                      )}
+                    />
+                  </SidebarGroupLabel>
+                </CollapsibleTrigger>
+                <CollapsibleContent>
+                  <SidebarGroupContent>
+                    <SidebarMenu className="gap-0.5">
+                      {section.items.map((item) => {
+                        const active = pathname === item.url;
+                        return (
+                          <SidebarMenuItem key={item.title}>
+                            <SidebarMenuButton
+                              asChild
+                              isActive={active}
+                              className="h-auto rounded-xl px-2.5 py-2.5 data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-foreground"
+                            >
+                              <Link
+                                to={item.url}
+                                className="flex items-start gap-3"
+                                onClick={handleNavigate}
+                              >
+                                <item.icon className="mt-0.5 h-4 w-4 shrink-0" />
+                                {!collapsed && (
+                                  <span className="min-w-0">
+                                    <span className="block text-sm font-medium">{item.title}</span>
+                                    <span className="block truncate text-[11px] text-muted-foreground">
+                                      {item.hint}
+                                    </span>
+                                  </span>
+                                )}
+                              </Link>
+                            </SidebarMenuButton>
+                          </SidebarMenuItem>
+                        );
+                      })}
+                    </SidebarMenu>
+                  </SidebarGroupContent>
+                </CollapsibleContent>
+              </SidebarGroup>
+            </Collapsible>
+          );
+        })}
       </SidebarContent>
       <SidebarFooter className="border-t border-sidebar-border">
         <SidebarMenu>

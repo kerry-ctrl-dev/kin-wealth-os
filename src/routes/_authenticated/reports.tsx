@@ -10,9 +10,11 @@ import { buildReport, toCSV, downloadFile, type ReportPeriod } from "@/lib/repor
 import { exportReportPDF } from "@/lib/pdf-report";
 import { profileQuery } from "@/lib/queries";
 import { CATEGORY_LABEL, fmtKES, fmtPct } from "@/lib/finance";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/_authenticated/reports")({
-  head: () => ({ meta: [{ title: "Reports — Wealth OS" }] }),
+  head: () => ({ meta: [{ title: "Reports — MalinGu" }] }),
   component: ReportsPage,
 });
 
@@ -29,6 +31,10 @@ function ReportsPage() {
   const profile = useQuery(profileQuery());
   const [period, setPeriod] = useState<ReportPeriod>("daily");
   const [showCsv, setShowCsv] = useState(false);
+  const today = new Date().toISOString().slice(0, 10);
+  const monthAgo = new Date(Date.now() - 30 * 86400_000).toISOString().slice(0, 10);
+  const [fromDate, setFromDate] = useState<string>(monthAgo);
+  const [toDate, setToDate] = useState<string>(today);
 
   const report = useMemo(
     () => buildReport(period, assets.data ?? [], income.data ?? [], goals.data ?? [], new Date(), {
@@ -38,8 +44,9 @@ function ReportsPage() {
       alerts: alerts.data ?? [],
       personalAssets: personalAssets.data ?? [],
       loans: loans.data ?? [],
+      custom: period === "custom" ? { from: new Date(fromDate), to: new Date(toDate) } : undefined,
     }),
-    [period, assets.data, income.data, goals.data, expenses.data, budgets.data, reminders.data, alerts.data, personalAssets.data, loans.data],
+    [period, fromDate, toDate, assets.data, income.data, goals.data, expenses.data, budgets.data, reminders.data, alerts.data, personalAssets.data, loans.data],
   );
 
   function exportPDF() {
@@ -50,12 +57,12 @@ function ReportsPage() {
       kind === "income" ? (income.data ?? []).map((r) => ({ date: r.date, source: r.source, amount: r.amount }))
       : kind === "assets" ? (assets.data ?? []).map((r) => ({ created_at: r.created_at, category: r.category, name: r.name, value: r.value, liquidity: r.liquidity, platform: r.platform ?? "", payment_method: r.payment_method ?? "" }))
       : (goals.data ?? []).map((r) => ({ name: r.name, target: r.target, current: r.current, deadline: r.deadline ?? "" }));
-    downloadFile(`wealth-os-${kind}-${new Date().toISOString().slice(0, 10)}.csv`, toCSV(rows));
+    downloadFile(`malingu-${kind}-${new Date().toISOString().slice(0, 10)}.csv`, toCSV(rows));
   }
 
   return (
     <div className="space-y-6">
-      <SectionHeading title="Report Center" sub="Branded PDF reports for daily, weekly, and monthly views. Raw CSV is optional." />
+      <SectionHeading title="Reports" sub="PDF or CSV, any period." />
 
       <div className="fintech-card p-6">
         <Tabs value={period} onValueChange={(v) => setPeriod(v as ReportPeriod)}>
@@ -64,13 +71,27 @@ function ReportsPage() {
               <TabsTrigger value="daily">Daily</TabsTrigger>
               <TabsTrigger value="weekly">Weekly</TabsTrigger>
               <TabsTrigger value="monthly">Monthly</TabsTrigger>
+              <TabsTrigger value="custom">Custom</TabsTrigger>
             </TabsList>
-            <Button onClick={exportPDF}><FileText className="h-4 w-4" /> Download PDF report</Button>
+            <Button onClick={exportPDF}><FileText className="h-4 w-4" /> Export PDF</Button>
           </div>
+
+          {period === "custom" && (
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 max-w-md">
+              <div>
+                <Label className="text-xs uppercase tracking-widest text-muted-foreground">From</Label>
+                <Input type="date" value={fromDate} max={toDate} onChange={(e) => setFromDate(e.target.value)} />
+              </div>
+              <div>
+                <Label className="text-xs uppercase tracking-widest text-muted-foreground">To</Label>
+                <Input type="date" value={toDate} min={fromDate} max={today} onChange={(e) => setToDate(e.target.value)} />
+              </div>
+            </div>
+          )}
 
           <TabsContent value={period} className="mt-4">
             <div className="text-xs uppercase tracking-widest text-muted-foreground">{report.label}</div>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-3">
+            <div className="bento-grid grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-3">
               <Metric label="Total Assets" value={fmtKES(report.totalAssets)} />
               <Metric label="ROI" value={fmtPct(report.roi, 2)} />
               <Metric label="Liquidity" value={fmtPct(report.liquidity)} />
@@ -79,11 +100,11 @@ function ReportsPage() {
               <Metric label="New investments" value={`${report.newInvestments} entries`} sub={fmtKES(report.newInvestmentsValue)} />
             </div>
 
-            <div className="grid lg:grid-cols-2 gap-4 mt-6">
+            <div className="bento-grid grid lg:grid-cols-2 gap-4 mt-6">
               <div className="rounded-lg border border-border p-4">
                 <h3 className="font-semibold mb-2">Allocation</h3>
                 {report.allocation.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">No assets yet.</p>
+                  <p className="empty-state">Add your first holding to see allocation and returns.</p>
                 ) : (
                   <ul className="text-sm space-y-1">
                     {report.allocation.map((a) => (

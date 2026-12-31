@@ -13,7 +13,7 @@ import { fmtKES } from "@/lib/finance";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/budgets")({
-  head: () => ({ meta: [{ title: "Budgets — Wealth OS" }] }),
+  head: () => ({ meta: [{ title: "Budgets — MalinGu" }] }),
   component: BudgetsPage,
 });
 
@@ -32,8 +32,8 @@ function BudgetsPage() {
 
   return (
     <div>
-      <SectionHeading title="Budgets" sub="Set a monthly cap per category and track burn rate." action={<AddBudget />} />
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <SectionHeading title="Budgets" sub="Caps per category, live burn." action={<AddBudget />} />
+      <div className="bento-grid grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {(budgets ?? []).map((b) => {
           const spent = monthSpend[b.category] ?? 0;
           const pct = Math.min(100, (spent / Number(b.monthly_limit)) * 100);
@@ -52,7 +52,7 @@ function BudgetsPage() {
             </div>
           );
         })}
-        {(!budgets || budgets.length === 0) && <p className="text-sm text-muted-foreground">No budgets yet. Add one to start tracking.</p>}
+        {(!budgets || budgets.length === 0) && <p className="empty-state">Set a cap to catch overspend early.</p>}
       </div>
     </div>
   );
@@ -76,9 +76,9 @@ function AddBudget() {
   }
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild><Button><Plus className="h-4 w-4" /> Add Budget</Button></DialogTrigger>
+      <DialogTrigger asChild><Button><Plus className="h-4 w-4" /> Add budget</Button></DialogTrigger>
       <DialogContent>
-        <DialogHeader><DialogTitle>New Budget</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>New budget</DialogTitle></DialogHeader>
         <div className="space-y-3">
           <div><Label>Category</Label><Input value={category} onChange={(e) => setCategory(e.target.value)} placeholder="Food, Transport, …" /></div>
           <div><Label>Monthly limit (KES)</Label><Input type="number" value={limit} onChange={(e) => setLimit(e.target.value)} /></div>

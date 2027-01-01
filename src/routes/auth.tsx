@@ -97,7 +97,6 @@ function AuthPage() {
     return () => {
       active = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navigate, dest]);
 
   async function signIn(email: string, password: string) {
